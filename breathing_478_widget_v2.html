@@ -1,0 +1,140 @@
+
+<h2 class="sr-only">Exercice de respiration 4-7-8 : inhale 4 secondes, retiens 7, expire 8</h2>
+
+<style>
+  .breath-outer { display: flex; justify-content: center; padding: 1.5rem 0; }
+  .breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 2rem 2rem; background: #ddd8f0; border-radius: 16px; width: 280px; }
+  .brand { font-size: 11px; letter-spacing: 0.12em; color: #5a4a8a; margin-bottom: 4px; }
+  .pattern { font-size: 12px; letter-spacing: 0.18em; color: #4a3a7a; margin-bottom: 1.5rem; font-weight: 500; }
+  .phase-label { font-size: 20px; font-weight: 500; color: #2d2060; margin-bottom: 1.2rem; min-height: 28px; }
+  .ring-wrap { position: relative; width: 160px; height: 160px; margin-bottom: 1.2rem; }
+  .ring-wrap svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .ring-num { font-size: 36px; font-weight: 500; color: #2d2060; line-height: 1; }
+  .ring-sec { font-size: 11px; color: #6a5a9a; letter-spacing: 0.08em; }
+  .instruction { font-size: 13px; color: #4a3a7a; margin-bottom: 1.2rem; min-height: 18px; text-align: center; }
+  .cycle-info { font-size: 11px; letter-spacing: 0.1em; color: #6a5a9a; margin-bottom: 1.2rem; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-primary { background: #4a3a9a; color: #fff; border: none; border-radius: 24px; padding: 9px 24px; font-size: 13px; cursor: pointer; font-weight: 500; }
+  .btn-primary:hover { background: #3a2a8a; }
+  .btn-ghost { background: transparent; color: #4a3a7a; border: 1px solid #a09ac8; border-radius: 24px; padding: 9px 20px; font-size: 13px; cursor: pointer; }
+  .btn-ghost:hover { background: #ccc8e8; }
+</style>
+
+<div class="breath-outer">
+  <div class="breath-wrap">
+    <p class="brand">Quietlightcraft</p>
+    <p class="pattern">4 · 7 · 8 BREATHING</p>
+    <p class="phase-label" id="phase">Inhale</p>
+
+    <div class="ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="68" fill="none" stroke="#b8b0d8" stroke-width="9"/>
+        <circle id="progress-ring" cx="80" cy="80" r="68" fill="none" stroke="#4a3a9a" stroke-width="9"
+          stroke-dasharray="427" stroke-dashoffset="427" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-num" id="count">4</div>
+        <div class="ring-sec">sec</div>
+      </div>
+    </div>
+
+    <p class="instruction" id="instruction">Breathe in slowly through your nose.</p>
+    <p class="cycle-info" id="cycle-info">CYCLE 1 / 4</p>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="main-btn" onclick="toggleStart()">Start</button>
+      <button class="btn-ghost" onclick="resetAll()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const phases = [
+  { name: "Inhale", duration: 4, instruction: "Breathe in slowly through your nose.", color: "#4a3a9a" },
+  { name: "Hold", duration: 7, instruction: "Hold your breath gently.", color: "#6a4aaa" },
+  { name: "Exhale", duration: 8, instruction: "Breathe out completely through your mouth.", color: "#8a5aaa" }
+];
+const totalCycles = 4;
+const circumference = 2 * Math.PI * 68;
+
+let currentPhase = 0;
+let currentCycle = 1;
+let timeLeft = phases[0].duration;
+let running = false;
+let interval = null;
+
+const ring = document.getElementById("progress-ring");
+const countEl = document.getElementById("count");
+const phaseEl = document.getElementById("phase");
+const instructionEl = document.getElementById("instruction");
+const cycleEl = document.getElementById("cycle-info");
+const mainBtn = document.getElementById("main-btn");
+
+function updateRing(fraction, color) {
+  ring.style.strokeDashoffset = circumference * (1 - fraction);
+  ring.style.stroke = color;
+}
+
+function updateDisplay() {
+  const p = phases[currentPhase];
+  phaseEl.textContent = p.name;
+  instructionEl.textContent = p.instruction;
+  countEl.textContent = timeLeft;
+  cycleEl.textContent = "CYCLE " + currentCycle + " / " + totalCycles;
+  updateRing((p.duration - timeLeft) / p.duration, p.color);
+}
+
+function tick() {
+  timeLeft--;
+  if (timeLeft <= 0) {
+    currentPhase++;
+    if (currentPhase >= phases.length) {
+      currentPhase = 0;
+      currentCycle++;
+      if (currentCycle > totalCycles) {
+        clearInterval(interval);
+        running = false;
+        mainBtn.textContent = "Start";
+        phaseEl.textContent = "Done";
+        instructionEl.textContent = "Well done. Take a moment to notice how you feel.";
+        countEl.textContent = "✓";
+        updateRing(1, "#4a3a9a");
+        cycleEl.textContent = "CYCLE 4 / 4";
+        return;
+      }
+    }
+    timeLeft = phases[currentPhase].duration;
+  }
+  updateDisplay();
+}
+
+function toggleStart() {
+  if (!running) {
+    running = true;
+    mainBtn.textContent = "Pause";
+    if (currentPhase === 0 && timeLeft === phases[0].duration && currentCycle === 1) updateDisplay();
+    interval = setInterval(tick, 1000);
+  } else {
+    running = false;
+    mainBtn.textContent = "Resume";
+    clearInterval(interval);
+  }
+}
+
+function resetAll() {
+  clearInterval(interval);
+  running = false;
+  currentPhase = 0;
+  currentCycle = 1;
+  timeLeft = phases[0].duration;
+  mainBtn.textContent = "Start";
+  phaseEl.textContent = "Inhale";
+  instructionEl.textContent = "Breathe in slowly through your nose.";
+  countEl.textContent = "4";
+  cycleEl.textContent = "CYCLE 1 / 4";
+  updateRing(0, "#4a3a9a");
+}
+
+updateRing(0, "#4a3a9a");
+</script>
